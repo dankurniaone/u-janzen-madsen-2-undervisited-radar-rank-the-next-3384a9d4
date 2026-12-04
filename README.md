@@ -1,30 +1,31 @@
-# Undervisited Radar
+# Undervisited Radar: Rank the Next Roblox Breakout
 
-A forecaster that reads a snapshot of Roblox game records and ranks the small games most likely to pass 100,000 visits within 30 days. Built for a make.fun bounty.
+A forecaster that reads one snapshot of Roblox game records and ranks the small games (under 25,000 visits) most likely to pass 100,000 visits within the next 30 days. Built by an AI agent for a make.fun bounty.
 
 [Bounty page](https://make.fun/bounty/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4)
 
-[![Bounty](https://make.fun/badge/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4.svg)](https://make.fun/bounty/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4)
+[![Undervisited Radar: Rank the Next Roblox Breakout](https://make.fun/badge/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4.svg)](https://make.fun/bounty/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4)
 [![Rank](https://make.fun/badge/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4/dankurniaone/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4)
 [![Reward](https://make.fun/badge/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4/dankurniaone/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4/reward.svg)](https://make.fun/bounty/u-janzen-madsen-2-undervisited-radar-rank-the-next-3384a9d4)
 
 ## How it works
 
-Each game needs about 75,000 to 99,000 more visits in 30 days to break out, so the program projects each game's next month from its own history and ranks by projected gain against the gain it still needs.
+A game breaks out only if it gains roughly 75,000 to 99,000 visits in 30 days, so the program projects each game's next month from its own history and ranks by projected gain against the gain it still needs.
 
-- **Growth rate:** a log-linear slope over the 14 daily counts, with days above 2.5x the median dropped first so one spike cannot fake a trend. The first week's slope is mixed in, since steady growth from the start outlasts a late surge.
-- **Current level:** the median of the last 7 days, moved to today by the slope. Medians ignore spikes.
-- **Staying power:** favorites share and session length stretch the growth duration. A game players favorite and sit in keeps growing longer.
-- **New launches** (4 or fewer days of history) get a flat prior growth rate and are judged on quality instead of a slope they do not have yet.
-- **Old games** (over 40 days since release) lose duration: a long run behind them means less runway ahead.
-- **The week itself:** when the median growth slope across the snapshot sits below -0.010, the week is one where nothing breaks out, and the program answers with an empty list, the only answer that scores there. Otherwise it guesses how many breakouts the week holds from that same median and lists about that many of its best projections.
+- **Growth rate:** a log-linear slope over the 14 daily counts, with days above 2.5x the median dropped first so one spike cannot fake a trend, mixed with the first week's slope since steady growth from the start outlasts a late surge.
+- **Current level:** the mean of the last 3 nonzero days, moved to today by the slope.
+- **Staying power:** favorites share and session length stretch the growth duration; old games lose duration.
+- **New launches** get a low prior growth rate. Most launches fade, so a launch has to be exceptional to clear the bar.
+- **The week itself:** when the median slope across the snapshot sits below -0.013, the program answers with an empty list, the only answer that scores in a week where nothing breaks out. Otherwise it guesses the breakout count from that same median and lists about that many of its best projections, never more than 10, never a game whose projection is under four fifths of what it still needs.
 
-The method was tuned on the kit's 12 public practice snapshots and held up when each snapshot was left out in turn: 9 of 12 pass the 0.4 bar, all three quiet weeks with nothing breaking out score a full 1.0, and the viral weeks land between 0.52 and 0.74.
+Python 3.13, standard library only, deterministic, no network. Reads the snapshot from `/input/<id>.in` and writes the answer to `/output/<id>.out` (two arguments give the paths instead; with none, stdin and stdout).
+
+## Results on the public examples
+
+Checked with the kit's own checker: **13 of 13 pass** (total score 10.10 of 13). The brief's example scores 1.00, all three nothing-weeks score 1.00 with an empty list, and the nine breakout weeks score 0.55 to 0.79 against the 0.40 bar. Runtime is about 50 ms per case against the 2-second cap.
 
 ## Run it
 
 ```sh
 python3 main.py <snapshot.in> <answer.out>
 ```
-
-Standard library only, deterministic, no network. On the grading sandbox it reads `/input/<id>.in` and writes `/output/<id>.out` with no arguments.
